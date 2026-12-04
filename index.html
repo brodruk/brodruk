@@ -72,7 +72,7 @@ body{background-color:var(--bg);background-image:radial-gradient(#202b3d12 1px,t
 <div class="toast" id="toast"></div><div class="cart-modal" id="cartModal"><section class="cart-box"><button class="modal-close" id="cartClose">×</button><h2>Збережене</h2><div id="cartItems"></div><button class="checkout-btn" id="checkoutBtn">НАПИСАТИ В TELEGRAM</button></section></div><div class="notice-modal" id="noticeModal"><section class="notice-box"><div class="notice-printer">🖨️</div><p>Цей сайт не є засобом для замовлення, він є для ознайомлення з товаром в наявності.</p><button id="noticeAgree">Я з цим погоджуюся</button></section></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, FacebookAuthProvider, createUserWithEmailAndPassword, signInWithPopup, signOut, onAuthStateChanged, updateProfile, signInWithEmailAndPassword, setPersistence, browserSessionPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+import { getAuth, GoogleAuthProvider, FacebookAuthProvider, createUserWithEmailAndPassword, signInWithPopup, signOut, onAuthStateChanged, updateProfile, signInWithEmailAndPassword, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc, collection, collectionGroup, addDoc, query, orderBy, onSnapshot, serverTimestamp, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-storage.js";
 
@@ -95,9 +95,10 @@ try{
 }catch(e){console.warn("Firebase is not configured yet",e)}
 const $=id=>document.getElementById(id);
 let selectedProductColor=null;let savedIds=JSON.parse(localStorage.getItem("brodrukSaved")||"[]"),shopItems=[],itemsLoaded=false,allComments={},curId=null,searchQ="",pickRate=null;
-let adminAuth=null,adminDb=null,adminStorage=null,devUser=null,devEditId=null;
+let adminAuth=null,adminDb=null,adminStorage=null,devUser=null,devEditId=null,adminPersistenceReady=Promise.resolve();
 const DEV_EMAIL="brodruk-dev@example.com";
-if(fbReady){try{const adminApp=initializeApp(firebaseConfig,"admin");adminAuth=getAuth(adminApp);adminDb=getFirestore(adminApp);adminStorage=getStorage(adminApp);setPersistence(adminAuth,browserSessionPersistence).catch(()=>{})}catch(e){console.warn(e)}}
+if(fbReady){try{const adminApp=initializeApp(firebaseConfig,"admin");adminAuth=getAuth(adminApp);adminDb=getFirestore(adminApp);adminStorage=getStorage(adminApp);adminPersistenceReady=setPersistence(adminAuth,browserLocalPersistence).catch(e=>{console.warn("Could not enable remembered developer login",e)})}catch(e){console.warn(e)}}
+if(adminAuth){onAuthStateChanged(adminAuth,user=>{devUser=user;if($("devModal")&&$("devModal").classList.contains("open"))showDev()})}
 function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2600)}
 function menu(open){$("sideMenu").classList.toggle("open",open)}
 function openAuth(){ $("authModal").classList.add("open"); refreshAuthUI(); }
@@ -253,7 +254,7 @@ $("menuDev").onclick=()=>{menu(false);$("devModal").classList.add("open");showDe
 $("devClose").onclick=()=>$("devModal").classList.remove("open");
 $("devModal").onclick=e=>{if(e.target===$("devModal"))$("devModal").classList.remove("open")};
 $("devLogin").onsubmit=async e=>{e.preventDefault();if(!adminAuth){toast("Firebase не налаштовано");return}
- try{const c=await signInWithEmailAndPassword(adminAuth,DEV_EMAIL,$("devKey").value);devUser=c.user;$("devKey").value="";showDev();toast("Ключ прийнято")}catch(err){toast("Невірний ключ")}};
+ try{await adminPersistenceReady;const c=await signInWithEmailAndPassword(adminAuth,DEV_EMAIL,$("devKey").value);devUser=c.user;$("devKey").value="";showDev();toast("Ключ прийнято")}catch(err){toast("Невірний ключ")}};
 function endEdit(){devEditId=null;$("devForm").reset();selectedColors.clear();renderColorPicker();$("devEditNote").style.display="none";$("devSave").textContent="Додати товар";$("devCancel").style.display="none"}
 $("devOut").onclick=async()=>{try{await signOut(adminAuth)}catch(e){}devUser=null;endEdit();showDev();$("devModal").classList.remove("open");toast("Режим розробника вимкнено")};
 $("devCancel").onclick=endEdit;
