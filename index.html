@@ -11,7 +11,7 @@
 
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}.shop-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}.shop-img{height:190px;background:linear-gradient(145deg,#f3f0e8,#e8edf0);display:grid;place-items:center;font-size:70px;overflow:hidden}.shop-img img{width:100%;height:100%;object-fit:cover;display:block}.shop-body{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}.shop-body h3{margin:0;font-size:16px}.shop-body p{margin:0;font-size:12px;line-height:1.5;color:#687382}.shop-stock{font-size:12px;font-weight:700}.shop-body .price{font-size:20px}.shop-body .primary{margin-top:auto}.primary:disabled{background:#aeb5be;cursor:default}.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:7px;outline:none;min-height:80px;resize:vertical}.dev-list{margin-top:18px;border-top:1px solid var(--line)}.dev-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.dev-item span.n{flex:1;font-weight:700}.dev-item small{color:#7b8490;display:block;font-weight:400}.dev-item button{border:0;background:#f1f3f5;border-radius:7px;padding:8px 10px}.dev-note{font-size:11px;color:#8a929d;line-height:1.5}
 .shop-card{cursor:pointer}.shop-body p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.shop-body .rating{margin:0;font-size:12px}.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}.review-rate{color:var(--gold);font-size:13px;font-weight:700;margin:6px 0 0}.rate-row{display:flex;gap:8px;justify-content:center;margin:18px 0 10px;flex-wrap:wrap}.rate-row button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:#fff;font-weight:800;font-size:17px;color:#354050}.rate-row button.on{border-color:var(--gold);background:#fff4dc}.rate-stars{text-align:center;font-size:32px;color:var(--gold);margin-bottom:14px;letter-spacing:3px}.submit:disabled{background:#aeb5be;cursor:default}
-</style>
+.color-grid{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 10px}.cswatch{width:34px;height:34px;border-radius:50%;border:2px solid #cfd5db;padding:0}.cswatch.on{outline:3px solid var(--blue);outline-offset:2px}.color-add{display:flex;align-items:center;gap:10px;font-size:12px;color:#536070}.color-add input[type=color]{width:44px;height:36px;padding:0;border:1px solid var(--line);border-radius:7px;background:#fff}.color-add button{border:0;background:#f1f3f5;border-radius:7px;padding:9px 12px;font-weight:700}.sw-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.sw{width:18px;height:18px;border-radius:50%;border:1px solid #cfd5db;display:inline-block}.sw-big{width:28px;height:28px}.sw-label{font-size:12px;color:#7b8490;margin-bottom:6px}</style>
 </head>
 <body>
 <header class="top"><div class="top-inner">
@@ -36,7 +36,7 @@
 <div class="crumb" id="pCrumb"></div>
 <section class="product">
 <div class="panel gallery"><div class="photo" id="pPhoto"></div></div>
-<div class="panel details"><span class="tag">БРО ДРУК · 3D МОДЕЛЬ</span><h2 id="pName"></h2><div class="rating" id="pRating"></div><p class="description" id="pDesc"></p></div>
+<div class="panel details"><span class="tag">БРО ДРУК · 3D МОДЕЛЬ</span><h2 id="pName"></h2><div class="rating" id="pRating"></div><div id="pColors" style="display:none;margin:2px 0 14px"></div><p class="description" id="pDesc"></p></div>
 <aside class="panel buy"><div class="stock" id="stock"><span class="dot"></span><span id="stockText"></span></div><div class="remain" id="remain"></div><div class="price"><span id="pPrice"></span> <small style="font-size:14px;font-weight:500">/ шт.</small></div><button class="buy-btn" id="buyBtn">🛒 Додати в кошик</button><p class="buy-note">Товар друкується та готується до відправлення. Остаточний термін узгодить продавець.</p><div class="delivery"><b>📦 Доставка</b><br>Нова пошта / Укрпошта — за домовленістю.<br><b>🖨️ Виготовлення</b><br>Якщо товару немає в наявності, його можна надрукувати під замовлення.</div></aside>
 </section>
 <section class="panel below" id="pAboutBox"><h3>Про товар</h3><p id="pAbout" style="white-space:pre-wrap"></p></section>
@@ -58,7 +58,7 @@
 <div class="modal" id="devModal"><div class="modal-box"><button class="modal-close" id="devClose">×</button><h2>Для розробника</h2>
 <div id="devLoginBox"><p>Введи ключ доступу, щоб керувати товарами.</p><form id="devLogin"><div class="field"><label>Ключ</label><input id="devKey" type="password" required autocomplete="off" placeholder="Ключ розробника"></div><button class="submit" type="submit">Увійти</button></form></div>
 <div id="devPanel" style="display:none"><p class="dev-note">Ти увійшов як розробник. Нові товари з’являться в каталозі одразу.</p>
-<form id="devForm"><div class="field"><label>Назва</label><input id="devName" required maxlength="100" placeholder="Назва товару"></div><div class="field"><label>Ціна, ₴</label><input id="devPrice" type="number" min="0" step="1" required placeholder="Ціна"></div><div class="field"><label>Кількість, шт.</label><input id="devStock" type="number" min="0" step="1" required placeholder="Кількість"></div><div class="field"><label>Короткий опис (на картці та вгорі сторінки товару)</label><textarea id="devDesc" maxlength="2000" placeholder="Коротко про товар"></textarea></div><div class="field"><label>Про товар (повний опис, необов’язково)</label><textarea id="devAbout" maxlength="5000" style="min-height:130px" placeholder="Детальний опис, який буде у вкладці «Про товар»"></textarea></div><div class="field"><label>Фото (з галереї)</label><input id="devFile" type="file" accept="image/*"></div><div class="field"><label>або посилання на фото (https://…)</label><input id="devImgUrl" placeholder="https://..."></div><p class="dev-note" id="devEditNote" style="display:none">Редагування товару: залиш поля фото порожніми, щоб не змінювати поточне фото.</p><button class="submit" id="devSave" type="submit">Додати товар</button><button class="submit" id="devCancel" type="button" style="display:none;background:#8a929d">Скасувати редагування</button></form>
+<form id="devForm"><div class="field"><label>Назва</label><input id="devName" required maxlength="100" placeholder="Назва товару"></div><div class="field"><label>Ціна, ₴</label><input id="devPrice" type="number" min="0" step="1" required placeholder="Ціна"></div><div class="field"><label>Кількість, шт.</label><input id="devStock" type="number" min="0" step="1" required placeholder="Кількість"></div><div class="field"><label>Короткий опис (на картці та вгорі сторінки товару)</label><textarea id="devDesc" maxlength="2000" placeholder="Коротко про товар"></textarea></div><div class="field"><label>Про товар (повний опис, необов’язково)</label><textarea id="devAbout" maxlength="5000" style="min-height:130px" placeholder="Детальний опис, який буде у вкладці «Про товар»"></textarea></div><div class="field"><label>Кольори (натисни, щоб вибрати чи зняти)</label><div class="color-grid" id="devColors"></div><div class="color-add"><span>Свій колір:</span><input type="color" id="devColorPick" value="#ff7a1a"><button type="button" id="devColorAdd">Додати</button></div></div><div class="field"><label>Фото (з галереї)</label><input id="devFile" type="file" accept="image/*"></div><div class="field"><label>або посилання на фото (https://…)</label><input id="devImgUrl" placeholder="https://..."></div><p class="dev-note" id="devEditNote" style="display:none">Редагування товару: залиш поля фото порожніми, щоб не змінювати поточне фото.</p><button class="submit" id="devSave" type="submit">Додати товар</button><button class="submit" id="devCancel" type="button" style="display:none;background:#8a929d">Скасувати редагування</button></form>
 <div class="dev-list" id="devList"></div><button class="submit" id="devOut" style="background:#8a929d">Вийти з режиму розробника</button></div></div></div>
 <div class="toast" id="toast"></div>
 <script type="module">
@@ -106,6 +106,11 @@ const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
 function safeImg(u){return typeof u==="string"&&(u.startsWith("data:image/")||u.startsWith("https://"))?u:""}
 function ratingOf(id){const r=(allComments[id]||[]).filter(c=>typeof c.rating==="number");const n=r.length;return{n,avg:n?r.reduce((s,c)=>s+c.rating,0)/n:0}}
 function ratingText(id){const{n,avg}=ratingOf(id);return `${stars(Math.round(avg))}　${avg.toFixed(1)} · ${n?`оцінок: ${n}`:"оцінок поки немає"}`}
+const PALETTE=[["Білий","#ffffff"],["Чорний","#1a1a1a"],["Сірий","#8a8f98"],["Світло-сірий","#d0d3d8"],["Срібний","#c0c4cc"],["Прозорий","#e8f4f8"],["Червоний","#d32f2f"],["Темно-червоний","#8e1b1b"],["Рожевий","#f48fb1"],["Малиновий","#e91e8c"],["Помаранчевий","#ff7a1a"],["Жовтий","#ffd600"],["Золотий","#d4a017"],["Лимонний","#d4e157"],["Світло-зелений","#7cb342"],["Зелений","#2e9e4f"],["Темно-зелений","#1b5e20"],["М’ятний","#80e0c0"],["Бірюзовий","#14b8c4"],["Блакитний","#4fc3f7"],["Синій","#1e63d6"],["Темно-синій","#1a2f6b"],["Фіолетовий","#7b3fc4"],["Лавандовий","#b39ddb"],["Коричневий","#7a4a2a"],["Бежевий","#e0c9a6"]];
+const colorName=h=>{const f=PALETTE.find(x=>x[1]===String(h).toLowerCase());return f?f[0]:String(h)};
+const colorsOf=it=>Array.isArray(it.colors)?it.colors.filter(c=>typeof c==="string"&&/^#[0-9a-f]{6}$/i.test(c)).map(c=>c.toLowerCase()):[];
+function swatchRow(it,big){const row=document.createElement("div");row.className="sw-row";colorsOf(it).forEach(c=>{const d=document.createElement("span");d.className="sw"+(big?" sw-big":"");d.style.background=c;d.title=colorName(c);row.append(d)});return row}
+function fillColors(it){const box=$("pColors");box.innerHTML="";const cols=colorsOf(it);if(!cols.length){box.style.display="none";return}box.style.display="block";const l=document.createElement("div");l.className="sw-label";l.textContent="Доступні кольори:";box.append(l,swatchRow(it,true))}
 function leftOf(it){return(Number(it.stock)||0)-(taken[it.id]||0)}
 function addToCart(it){if(leftOf(it)<=0)return;taken[it.id]=(taken[it.id]||0)+1;cart++;cartSum+=Number(it.price)||0;$("menuCartCount").textContent=cart;renderGrids();if($("productPage").classList.contains("active"))renderProduct();toast(`«${it.name}» додано до кошика! У кошику: ${cart}`)}
 function makeCard(it){
@@ -122,7 +127,7 @@ function makeCard(it){
  const pr=document.createElement("div");pr.className="price";pr.textContent=`${it.price} ₴`;
  const btn=document.createElement("button");btn.className="primary";btn.disabled=left<=0;btn.textContent=left>0?"🛒 Додати в кошик":"Немає в наявності";
  btn.onclick=e=>{e.stopPropagation();addToCart(it)};
- body.append(h,rt);if(it.description)body.append(p);body.append(st,pr,btn);card.append(imgBox,body);return card;
+ body.append(h,rt);if(colorsOf(it).length)body.append(swatchRow(it,false));if(it.description)body.append(p);body.append(st,pr,btn);card.append(imgBox,body);return card;
 }
 function matches(it){return!searchQ||((it.name||"")+" "+(it.description||"")).toLowerCase().includes(searchQ)}
 function fillGrid(grid,items,emptyText){grid.innerHTML="";if(!items.length){const d=document.createElement("div");d.className="empty-reviews";d.style.gridColumn="1/-1";d.textContent=emptyText;grid.append(d);return}items.forEach(it=>grid.append(makeCard(it)))}
@@ -142,7 +147,7 @@ function renderProduct(){
  const ph=$("pPhoto");ph.innerHTML="";const src=safeImg(it.image);
  if(src){const im=document.createElement("img");im.src=src;im.alt=it.name||"";ph.append(im)}else{const d=document.createElement("div");d.className="pemoji";d.textContent="🧸";ph.append(d)}
  $("pName").textContent=it.name||"";
- $("pRating").textContent=ratingText(it.id);$("pRating2").textContent=ratingText(it.id);
+ $("pRating").textContent=ratingText(it.id);$("pRating2").textContent=ratingText(it.id);fillColors(it);
  $("pDesc").textContent=it.description||"";$("pDesc").style.display=it.description?"block":"none";
  const left=leftOf(it),yes=left>0;
  $("stock").style.color=yes?"#16834b":"#c0392b";$("stockText").textContent=yes?"Є в наявності":"Немає в наявності";
@@ -227,16 +232,20 @@ $("nicknameForm").onsubmit=async e=>{e.preventDefault();try{await saveNickname(c
 $("signOut").onclick=async()=>{if(auth)await signOut(auth);currentUser=null;currentNickname="";refreshAuthUI();closeAuth();toast("Ви вийшли з акаунта")};
 function authError(e){const c=e.code||"";if(c.includes("email-already-in-use"))return"Ця пошта вже зареєстрована.";if(c.includes("weak-password"))return"Пароль має бути надійнішим.";if(c.includes("popup-blocked"))return"Браузер заблокував вікно входу.";return e.message||"Не вдалося увійти."}
 // ===== Вкладка для розробника =====
-function showDev(){$("devLoginBox").style.display=devUser?"none":"block";$("devPanel").style.display=devUser?"block":"none";renderDevList()}
+let selectedColors=new Set();
+function renderColorPicker(){const box=$("devColors");box.innerHTML="";const all=PALETTE.slice();[...selectedColors].forEach(c=>{if(!all.some(x=>x[1]===c))all.push([c,c])});
+ all.forEach(([name,hex])=>{const b=document.createElement("button");b.type="button";b.className="cswatch"+(selectedColors.has(hex)?" on":"");b.style.background=hex;b.title=name;b.setAttribute("aria-label",name);b.onclick=()=>{if(selectedColors.has(hex))selectedColors.delete(hex);else selectedColors.add(hex);renderColorPicker()};box.append(b)})}
+$("devColorAdd").onclick=()=>{selectedColors.add($("devColorPick").value.toLowerCase());renderColorPicker()};
+function showDev(){$("devLoginBox").style.display=devUser?"none":"block";$("devPanel").style.display=devUser?"block":"none";renderColorPicker();renderDevList()}
 $("menuDev").onclick=()=>{menu(false);$("devModal").classList.add("open");showDev()};
 $("devClose").onclick=()=>$("devModal").classList.remove("open");
 $("devModal").onclick=e=>{if(e.target===$("devModal"))$("devModal").classList.remove("open")};
 $("devLogin").onsubmit=async e=>{e.preventDefault();if(!adminAuth){toast("Firebase не налаштовано");return}
  try{const c=await signInWithEmailAndPassword(adminAuth,DEV_EMAIL,$("devKey").value);devUser=c.user;$("devKey").value="";showDev();toast("Ключ прийнято")}catch(err){toast("Невірний ключ")}};
-function endEdit(){devEditId=null;$("devForm").reset();$("devEditNote").style.display="none";$("devSave").textContent="Додати товар";$("devCancel").style.display="none"}
+function endEdit(){devEditId=null;$("devForm").reset();selectedColors.clear();renderColorPicker();$("devEditNote").style.display="none";$("devSave").textContent="Додати товар";$("devCancel").style.display="none"}
 $("devOut").onclick=async()=>{try{await signOut(adminAuth)}catch(e){}devUser=null;endEdit();showDev();$("devModal").classList.remove("open");toast("Режим розробника вимкнено")};
 $("devCancel").onclick=endEdit;
-function startEdit(it){devEditId=it.id;$("devName").value=it.name||"";$("devPrice").value=it.price;$("devStock").value=it.stock;$("devDesc").value=it.description||"";$("devAbout").value=it.about||"";$("devImgUrl").value="";$("devFile").value="";$("devEditNote").style.display="block";$("devSave").textContent="Зберегти зміни";$("devCancel").style.display="block";$("devForm").scrollIntoView({behavior:"smooth"})}
+function startEdit(it){devEditId=it.id;$("devName").value=it.name||"";$("devPrice").value=it.price;$("devStock").value=it.stock;$("devDesc").value=it.description||"";$("devAbout").value=it.about||"";$("devImgUrl").value="";$("devFile").value="";selectedColors=new Set(colorsOf(it));renderColorPicker();$("devEditNote").style.display="block";$("devSave").textContent="Зберегти зміни";$("devCancel").style.display="block";$("devForm").scrollIntoView({behavior:"smooth"})}
 function compressImage(file){return new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(new Error("Не вдалося прочитати фото"));r.onload=()=>{const im=new Image();im.onerror=()=>rej(new Error("Це не зображення"));im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height));const c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);let q=.8,out=c.toDataURL("image/jpeg",q);while(out.length>600000&&q>.3){q-=.1;out=c.toDataURL("image/jpeg",q)}res(out)};im.src=r.result};r.readAsDataURL(file)})}
 $("devForm").onsubmit=async e=>{e.preventDefault();if(!devUser){toast("Спочатку введи ключ");return}
  const name=$("devName").value.trim(),price=Number($("devPrice").value),stock=parseInt($("devStock").value,10),description=$("devDesc").value.trim(),about=$("devAbout").value.trim();
@@ -245,7 +254,7 @@ $("devForm").onsubmit=async e=>{e.preventDefault();if(!devUser){toast("Споч�
  try{let image=$("devImgUrl").value.trim();const file=$("devFile").files[0];if(file)image=await compressImage(file);
   if(!image&&devEditId){const old=shopItems.find(x=>x.id===devEditId);image=old&&old.image?old.image:""}
   if(image&&!safeImg(image)){toast("Посилання на фото має починатися з https://");return}
-  const data={name,price,stock,description,about,image};
+  const data={name,price,stock,description,about,image,colors:[...selectedColors]};
   if(devEditId){await updateDoc(doc(adminDb,"catalog",devEditId),data);toast("Зміни збережено!")}
   else{await addDoc(collection(adminDb,"catalog"),{...data,createdAt:serverTimestamp()});toast("Товар додано!")}
   endEdit()}
