@@ -57,6 +57,12 @@ body[data-fest=halloween] .shop-card{border-color:#ff7a00;box-shadow:0 0 18px #f
 body[data-fest=halloween] .fest{background:#24123af0}body[data-fest=halloween] .fest h2{color:#ffb35c}
 body[data-fest=ukraine]{--blue:#0057b7;--blue2:#0a6ad0;--gold:#ffd700;--on-gold:#002f66;--line:#cbdcf0;--hero:linear-gradient(#0057b7 62%,#b99c00);background-image:linear-gradient(#dcecff 50%,#fff6bf)}
 </style>
+<style>
+.ava{width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:9px;background:#cfd3d8}
+.ava-box{display:flex;align-items:center;gap:14px;margin:14px 0}.ava-box .ava{width:72px;height:72px;margin:0;flex:none}
+.ava-box button,.ava-box label{display:inline-block;border:0;background:#f1f3f5;border-radius:7px;padding:9px 12px;font-size:12px;font-weight:700;margin:3px;cursor:pointer;color:#354050}
+#menuProfile .ava{width:25px;height:25px;margin:0}
+</style>
 </head>
 <body>
 <div class="toy-bg" aria-hidden="true"><span>🤖</span><span>🐍</span><span>🧸</span><span>🐉</span><span>🪀</span><span>🧩</span><span>🦎</span><span>🖨️</span></div>
@@ -96,6 +102,7 @@ body[data-fest=ukraine]{--blue:#0057b7;--blue2:#0a6ad0;--gold:#ffd700;--on-gold:
 <button class="menu-link" id="menuSettings"><span class="ico">⚙️</span>Налаштування</button><button class="menu-link" id="menuDev"><span class="ico">🛠</span>Для розробника</button>
 <div class="menu-hint">БРО ДРУК — 3D-друк іграшок.<br>Обирай модель, а ми подбаємо про друк.</div></div></div>
 <div class="modal" id="authModal"><div class="modal-box"><button class="modal-close" id="authClose">×</button><h2 id="authTitle">Профіль БРО ДРУК</h2><p id="authIntro">Увійди або створи акаунт, щоб коментувати під власним нікнеймом.</p>
+<div class="ava-box"><img class="ava" id="avaPreview" alt="Твоя аватарка"><div><label>Додати аватарку<input id="avaFile" type="file" accept="image/*" hidden></label><button type="button" id="avaRemove">Прибрати</button></div></div>
 <div id="signedPanel" style="display:none"><div class="profile-state" id="signedText"></div><button class="submit" id="signOut">Вийти з акаунта</button></div>
 <div id="authControls"><button class="social" id="googleLogin">🌐　Продовжити з Google</button><button class="social" id="facebookLogin">f　　Продовжити з Facebook</button><div class="or">АБО ЧЕРЕЗ EMAIL</div>
 <form id="emailForm"><div class="field"><label>Електронна пошта</label><input id="email" type="email" required placeholder="name@example.com" autocomplete="email"></div><div class="field"><label>Нікнейм</label><input id="nickname" required minlength="3" maxlength="20" pattern="[A-Za-zА-Яа-яІіЇїЄєҐґ0-9_]+" placeholder="Наприклад, DragonFan" autocomplete="nickname"></div><div class="field"><label>Пароль</label><input id="password" type="password" required minlength="12" placeholder="Створи надійний пароль" autocomplete="new-password"><div class="strength" id="strength">Мінімум 12 символів: великі й малі літери, цифра та спеціальний символ.</div></div><button class="submit" type="submit">Зареєструватися</button></form><p style="font-size:10px">Google/Facebook потребують налаштування Firebase та OAuth-провайдерів. Не вводь пароль від Google або Facebook у форму БРО ДРУК.</p></div>
@@ -173,7 +180,33 @@ function toast(msg){$("toast").textContent=msg;$("toast").classList.add("show");
 function menu(open){$("sideMenu").classList.toggle("open",open)}
 function openAuth(){ $("authModal").classList.add("open"); refreshAuthUI(); }
 function closeAuth(){ $("authModal").classList.remove("open"); }
+var cloudAvatar="";
+function noAvatar(){return "data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="#cfd3d8"/><circle cx="20" cy="15" r="7" fill="#fff"/><path d="M6 40c0-18 28-18 28 0z" fill="#fff"/></svg>')}
+function okAvatar(a){return typeof a==="string"&&a.startsWith("data:image/jpeg;base64,")&&a.length<30000?a:""}
+function myAvatar(){if(currentUser)return okAvatar(cloudAvatar);try{return okAvatar(localStorage.getItem("brodrukAvatar"))}catch(e){return ""}}
+function avaImg(a){const i=document.createElement("img");i.className="ava";i.alt="";i.src=okAvatar(a)||noAvatar();return i}
+function refreshAvatarUI(){
+ const a=myAvatar();$("avaPreview").src=a||noAvatar();$("avaRemove").style.display=a?"":"none";
+ document.querySelector("#menuProfile .ico").replaceChildren(avaImg(a));
+}
+async function setAvatar(a){
+ try{
+  if(currentUser){await setDoc(doc(db,"users",currentUser.uid),{avatar:a},{merge:true});cloudAvatar=a}
+  else localStorage.setItem("brodrukAvatar",a);
+  refreshAvatarUI();toast(a?"Аватарку збережено!":"Аватарку прибрано");
+ }catch(e){console.error(e);toast("Не вдалося зберегти аватарку.")}
+}
+$("avaFile").onchange=e=>{
+ const file=e.target.files[0];e.target.value="";if(!file)return;
+ const url=URL.createObjectURL(file),img=new Image();
+ img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d"),m=Math.min(img.width,img.height);
+  x.fillStyle="#fff";x.fillRect(0,0,96,96);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,96,96);URL.revokeObjectURL(url);setAvatar(c.toDataURL("image/jpeg",.82))};
+ img.onerror=()=>{URL.revokeObjectURL(url);toast("Це фото не вдалося відкрити. Обери JPG або PNG.")};
+ img.src=url;
+};
+$("avaRemove").onclick=()=>setAvatar("");
 function refreshAuthUI(){
+ refreshAvatarUI();
  const signed=!!currentUser;
  $("profileLabel").textContent=signed?(currentNickname||"Профіль"):"Профіль";
  $("signedPanel").style.display=signed?"block":"none";
@@ -304,7 +337,7 @@ function renderComments(){
   const div=document.createElement("div");div.className="review";
   const b=document.createElement("b");b.textContent=c.nickname||"Анонім";
   const sm=document.createElement("small");sm.textContent=c.createdAt&&c.createdAt.toDate?c.createdAt.toDate().toLocaleDateString("uk-UA"):"";
-  div.append(b,sm);
+  div.append(avaImg(c.avatar),b,sm);
   if(typeof c.rating==="number"){const r=document.createElement("div");r.className="review-rate";r.textContent=`Оцінка: ${stars(c.rating)} ${c.rating}/5`;div.append(r)}
   const p=document.createElement("p");p.textContent=c.body||"";div.append(p);box.append(div);
  });
@@ -323,6 +356,7 @@ async function sendComment(rating){
  if(!fbReady){toast("Firebase не налаштовано.");return}
  const data={uid:currentUser?currentUser.uid:null,nickname:currentUser?(currentNickname||"Користувач"):"Анонім",body,createdAt:serverTimestamp()};
  if(typeof rating==="number")data.rating=rating;
+ if(myAvatar())data.avatar=myAvatar();
  try{await addDoc(collection(db,"catalog",curId,"comments"),data);$("commentText").value="";toast("Коментар опубліковано!")}
  catch(e){console.error(e);toast("Не вдалося зберегти коментар. Перевір правила Firestore.")}
 }
@@ -359,9 +393,9 @@ function strongPassword(p){return p.length>=12&&/[a-z]/.test(p)&&/[A-ZА-ЯІЇ�
 $("password").addEventListener("input",()=>{$("strength").textContent=strongPassword($("password").value)?"Надійний пароль ✓":"Потрібно: 12+ символів, мала й велика літера, цифра та спецсимвол."; $("strength").style.color=strongPassword($("password").value)?"#16834b":"#77818e"});
 function cleanNick(s){return s.trim().replace(/\s+/g,"_")}
 async function saveNickname(uid,nick){nick=cleanNick(nick);if(!/^[A-Za-zА-Яа-яІіЇїЄєҐґ0-9_]{3,20}$/.test(nick))throw new Error("Нікнейм: 3–20 символів, лише літери, цифри та _");await setDoc(doc(db,"users",uid),{nickname:nick,updatedAt:serverTimestamp()},{merge:true});currentNickname=nick;if(currentUser)await updateProfile(currentUser,{displayName:nick});refreshAuthUI()}
-async function loadNickname(user){if(!fbReady)return;const snap=await getDoc(doc(db,"users",user.uid));currentNickname=snap.exists()?snap.data().nickname||user.displayName||"":user.displayName||"";refreshAuthUI();if(!currentNickname){$("authModal").classList.add("open");$("authControls").style.display="none";$("signedPanel").style.display="none";$("nicknameSetup").style.display="block";$("authIntro").textContent="Придумай нікнейм, який бачитимуть інші під твоїми коментарями."}}
+async function loadNickname(user){if(!fbReady)return;const snap=await getDoc(doc(db,"users",user.uid));cloudAvatar=snap.exists()?snap.data().avatar||"":"";currentNickname=snap.exists()?snap.data().nickname||user.displayName||"":user.displayName||"";refreshAuthUI();if(!currentNickname){$("authModal").classList.add("open");$("authControls").style.display="none";$("signedPanel").style.display="none";$("nicknameSetup").style.display="block";$("authIntro").textContent="Придумай нікнейм, який бачитимуть інші під твоїми коментарями."}}
 if(fbReady){
- onAuthStateChanged(auth,async user=>{currentUser=user;currentNickname="";if(user)await loadNickname(user);else refreshAuthUI()});
+ onAuthStateChanged(auth,async user=>{currentUser=user;currentNickname="";cloudAvatar="";if(user)await loadNickname(user);else refreshAuthUI()});
 }
 $("emailForm").onsubmit=async e=>{e.preventDefault();if(!fbReady){toast("Firebase ще не налаштовано. Дивись інструкцію в README.");return}const email=$("email").value.trim(),nick=cleanNick($("nickname").value),pass=$("password").value;if(!strongPassword(pass)){toast("Пароль недостатньо надійний.");return}try{const cred=await createUserWithEmailAndPassword(auth,email,pass);currentUser=cred.user;await saveNickname(cred.user.uid,nick);toast("Акаунт створено!");closeAuth()}catch(err){toast(authError(err))}};
 async function socialLogin(provider){if(!fbReady){toast("Щоб увімкнути вхід, спочатку налаштуй Firebase (інструкція в README).");return}try{await signInWithPopup(auth,provider)}catch(err){toast(authError(err))}}
