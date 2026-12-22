@@ -220,8 +220,16 @@ valentine:{n:"Режим Святого Валентина",c:"До Дня св�
 march8:{n:"Режим 8 Березня",c:"До 8 Березня",h:"Весняні подарунки для неї.",e:"💐",fx:["🌷","🌼","🌸"]},
 ukraine:{n:"Режим Дня Незалежності",c:"До Дня Незалежності",h:"Зроблено в Україні, шар за шаром.",e:"🇺🇦",fx:["💙","💛","🌻"]}};
 let festNow="",festPick="",festBase=null;
+const FEST_MUSIC={newyear:"ikson-christmas.mp3",easter:"prettyjohn1-easter-490466.mp3",halloween:"nastelbom-halloween-halloween-horror-616999.mp3",march8:"98000cc13e795bf.mp3",ukraine:"vjgalaxy-cinematic-sopilka-flute-583065.mp3"};
+function festMusic(key){
+ const a=$("siteMusic"),src=FEST_MUSIC[key]||"1-06_-moog-city.mp3";
+ if(a.getAttribute("src")===src)return;
+ const playing=!a.paused;a.src=src;
+ if(playing)a.play().catch(()=>{});
+}
 function applyFest(key){
  const f=FESTS[key];festNow=f?key:"";festPick=festNow;
+ festMusic(festNow);
  const h=document.querySelector(".home-hero h1"),o=document.querySelector(".print-object");
  festBase=festBase||{h:h.textContent,e:o.textContent};
  h.textContent=f?f.h:festBase.h;o.textContent=f?f.e:festBase.e;
